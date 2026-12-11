@@ -16,14 +16,11 @@ android {
         versionName = "0.1.0"
     }
 
-    val releaseKsPath = System.getenv("KEYSTORE_PATH")
-    val releaseKsFile = if (!releaseKsPath.isNullOrEmpty()) rootProject.file(releaseKsPath) else null
-    val hasReleaseSigning = releaseKsFile != null && releaseKsFile.exists()
-
     signingConfigs {
-        if (hasReleaseSigning) {
-            create("release") {
-                storeFile = releaseKsFile
+        create("release") {
+            val ksPath = System.getenv("KEYSTORE_PATH")
+            if (!ksPath.isNullOrEmpty()) {
+                storeFile = file(ksPath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
@@ -34,7 +31,8 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            if (hasReleaseSigning) {
+            val ksPath = System.getenv("KEYSTORE_PATH")
+            if (!ksPath.isNullOrEmpty()) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(
@@ -63,6 +61,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.navigation:navigation-compose:2.8.4")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
